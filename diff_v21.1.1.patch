@@ -112,7 +112,7 @@ index 7fb5e4d..ed39279 100644
  'closeToTray':False,
  'notifyEnable':False,
 diff --git a/FGO-py/fgoDetect.py b/FGO-py/fgoDetect.py
-index 1f70686..2886d82 100644
+index 1f70686..a7d7fed 100644
 --- a/FGO-py/fgoDetect.py
 +++ b/FGO-py/fgoDetect.py
 @@ -3,7 +3,7 @@ from functools import reduce,wraps
@@ -228,7 +228,7 @@ index 1f70686..2886d82 100644
          if self.enemyGird==2:return(lambda count:(lambda c2:(c2,c2)if c2 else(lambda c0,c1:(c1,c0+c1))(count(self.tmpl.CHARGE0_SMALL),count(self.tmpl.CHARGE1_SMALL),))(count(self.tmpl.CHARGE2_SMALL)))(lambda img:self._count(img,(231+pos%3*200-pos//3*100,49+pos//3*99,311+pos%3*200-pos//3*100,72+pos//3*99)))
      def getFieldServant(self,pos):return(lambda img,cls:min((numpy.min(cv2.matchTemplate(img,i[0],cv2.TM_SQDIFF_NORMED,mask=i[1])),no)for no,(_,portrait,_)in servantImg.items()if servantData[no][0]==cls[0]for i in portrait)[1]if cls else 0)(self._crop((120+318*pos,421,207+318*pos,490)),self.getFieldServantClassRank(pos))
 -    def getFieldServantClassRank(self,pos):return(lambda x:x if x is None else classImg[0][x])(self._select(CLASS[125],(13+318*pos,618,117+318*pos,702)))
-+    def getFieldServantClassRank(self,pos):return(lambda x:x if x is None else classImg[0][x])(self._select(CLASS[125],(13+318*pos,618,117+318*pos,702), .6))
++    def getFieldServantClassRank(self,pos):return(lambda x:x if x is None else classImg[0][x])(self._select(CLASS[125],(13+318*pos,618,117+318*pos,702), .4))
      def getFieldServantHp(self,pos):return self._ocrInt((200+317*pos,620,293+317*pos,644))
      def getFieldServantNp(self,pos):return self._ocrInt((220+317*pos,655,271+317*pos,680))
      def getMaterial(self):return(lambda x:{materialImg[i][0]:x.count(i)for i in set(x)-{None}})([self._select(((i[1],None)for i in materialImg),(176+i%7*137,110+i//7*142,253+i%7*137,187+i//7*142),.02)for i in range(1,21)])
@@ -1070,7 +1070,7 @@ index 234771d..a39059d 100644
          self.ends=ends
          self.listener=DirListener(path)
 diff --git a/FGO-py/fgoKernel.py b/FGO-py/fgoKernel.py
-index edb952e..5a85e02 100644
+index edb952e..8a64030 100644
 --- a/FGO-py/fgoKernel.py
 +++ b/FGO-py/fgoKernel.py
 @@ -17,15 +17,17 @@
@@ -1506,7 +1506,7 @@ index edb952e..5a85e02 100644
                      ClassicTurn.friendInfo=(lambda r:(lambda p:[
                          [[-1 if p[i*4+j]=='X'else int(p[i*4+j],16)for j in range(4)]for i in range(3)],
                          [-1 if p[i+12]=='X'else int(p[i+12],16)for i in range(2)],
-@@ -566,24 +879,95 @@ class Main:
+@@ -566,24 +879,103 @@ class Main:
              if refresh:schedule.sleep(max(0,timer+10-time.time()))
              fgoDevice.device.perform('\xBAK',(500,1000))
              refresh=True
@@ -1525,14 +1525,22 @@ index edb952e..5a85e02 100644
 +        "1-2-3": {"turnClass": "CustomTurnXxx", "friendImage": "xxx", "friendHouguAtLeast": 5}
 +      }
 +    }
-+    Keys of "quests" are quest IDs joined by '-', same as `main -q`. Missing quests fall back to "default",
-+    then to the Operation's own settings. friendImage is a name (without .png) or a list of names in fgoImage/friend/.
++    Keys of "quests" are quest IDs joined by '-', same as `main -q`. "default" can also be a quest key,
++    such as "1-2-3". Missing quests fall back to "default", then to the Operation's own settings.
++    friendImage is a name (without .png) or a list of names in fgoImage/friend/.
 +    """
 +    friendKeys={'friendClassScoreAtLeast','friendHouguAtLeast','friendAllowedReisous','friendRequireKizunaReisou','friendRequireKizunaReisouToNP'}
 +    def __init__(self,path):
 +        with open(path,encoding='utf-8')as f:data=json.load(f)
-+        self.default=self.parse(data.get('default',{}),'default')
-+        self.quests={tuple(int(i)for i in k.split('-')):self.parse(v,k)for k,v in data.get('quests',{}).items()}
++        quests={k:self.parse(v,k)for k,v in data.get('quests',{}).items()}
++        default=data.get('default',{})
++        if isinstance(default,str):
++            if default not in quests:
++                raise ValueError(f'Quest config default: unknown quest {default!r}')
++            self.default=quests[default]
++        else:
++            self.default=self.parse(default,'default')
++        self.quests={tuple(int(i)for i in k.split('-')):v for k,v in quests.items()}
 +    @staticmethod
 +    def findTurnClass(vague,name=""):
 +        'Resolve a Turn/CustomTurn subclass in this module by exact name or unique leading letters'
