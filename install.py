@@ -65,6 +65,7 @@ def main():
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kizunaorderedfemale.png"), os.path.join(fgo_py_dir, "fgoImage"))
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kizunaorderedkind.png"), os.path.join(fgo_py_dir, "fgoImage"))
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kizunarider.png"), os.path.join(fgo_py_dir, "fgoImage"))
+    shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kizunacaster.png"), os.path.join(fgo_py_dir, "fgoImage"))
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kizunastarorevil.png"), os.path.join(fgo_py_dir, "fgoImage"))
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "findfriendclassscorerecttop.png"), os.path.join(fgo_py_dir, "fgoImage"))
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "findfriendhougulevelkeywordcn.png"), os.path.join(fgo_py_dir, "fgoImage", "cn"))
