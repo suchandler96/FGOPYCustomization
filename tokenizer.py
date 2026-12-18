@@ -468,6 +468,7 @@ r'''
         if self.stageTurn==1:Detect.cache.setupEnemyGird()
         self.enemy=ehp=[Detect.cache.getEnemyHp(i)for i in range(6)]
         shp=self.getServantHP()
+        self._isFieldFriends=tuple(Detect.cache.isServantFriend(i) for i in range(3))
 '''
 
     def parseActionString(self, action_tok_st, action_tok_ed) -> str:
@@ -610,7 +611,8 @@ f'''
     @logit(logger,logging.INFO)
     def selectCard_{s_st_str}(self):
 ''' \
-r'''        color,sealed,hougu,np,resist,critical,group=Detect().getCardColor()+[i[5][1]for i in self.servant],Detect.cache.isCardSealed(),Detect.cache.isHouguReady(),[Detect.cache.getFieldServantNp(i)<100 for i in range(3)],[[1,1.7,.6][i]for i in Detect.cache.getCardResist()],[i/10 for i in Detect.cache.getCardCriticalRate()],[next(j for j,k in enumerate(self.servant)if k[0]==i)for i in Detect.cache.getCardServant([i[0] for i in self.servant if i[0]])]+[0,1,2]
+r'''        color,sealed,hougu,np,resist,critical=Detect().getCardColor()+[i[5][1]for i in self.servant],Detect.cache.isCardSealed(),Detect.cache.isHouguReady(),[Detect.cache.getFieldServantNp(i)<100 for i in range(3)],[[1,1.7,.6][i]for i in Detect.cache.getCardResist()],[i/10 for i in Detect.cache.getCardCriticalRate()]
+        group=Detect.cache.getCardServantGroup([i[0] for i in self.servant],self._isFieldFriends)
         houguTargeted,houguArea,houguSupport=[[j for j in range(3)if hougu[j]and self.servant[j][0]and self.servant[j][5][0]==i]for i in range(3)]
         houguArea=houguArea if self.stage==self.stageTotal or sum(i>0 for i in self.enemy)>1 and sum(self.enemy)>12000 else[]
         houguTargeted=houguTargeted if self.stage==self.stageTotal or max(self.enemy)>23000+8000*len(houguArea)else[]
