@@ -46,6 +46,14 @@ def parse_custom_file(path):
     return class_names, code_lines
 
 def main():
+    _orig_copystat = shutil.copystat
+    def _safe_copystat(src, dst, *, follow_symlinks=True):
+        try:
+            return _orig_copystat(src, dst, follow_symlinks=follow_symlinks)
+        except PermissionError:
+            pass
+    shutil.copystat = _safe_copystat
+
     args = parse_args()
     fgo_py_dir = os.path.join(args.fgo_py_root_dir, "FGO-py")
     slash_png_path = os.path.join(fgo_py_dir, "fgoImage", "slash.png")
