@@ -87,6 +87,9 @@ def main():
     os.system("cd " + fgo_py_dir + (" && git reset --hard origin/master" if platform.system() != "Windows" else "") + " && git apply " +
               os.path.join(os.path.dirname(os.path.abspath(__file__)), f"diff_{PATCH_VER}.patch"))
 
+    shutil.rmtree(os.path.join(fgo_py_dir, "fgoImage", "friend"), ignore_errors=True)
+    shutil.copytree(os.path.join(os.path.dirname(os.path.abspath(__file__)), "friend"), os.path.join(fgo_py_dir, "fgoImage", "friend"), dirs_exist_ok=True)
+
     valid_files = translate_and_get_valid_files(args.install_files) if args.install_files else []
 
     to_add_lines = []
